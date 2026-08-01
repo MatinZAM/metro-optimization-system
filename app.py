@@ -12,6 +12,48 @@ from chatbot import MetroChatbot
 # Page Configuration
 st.set_page_config(page_title="سیستم بهره‌برداری مترو شهری", layout="wide")
 
+# ================= CUSTOM CSS FOR RTL & CENTER ALIGNMENT =================
+st.markdown("""
+<style>
+/* جهت‌گیری کلی راست به چپ برای علائم نگارشی فارسی */
+.stApp {
+    direction: rtl;
+}
+
+/* وسط‌چین کردن تمام متون، تیترها و پاراگراف‌ها */
+p, h1, h2, h3, h4, h5, h6, span, label {
+    text-align: center !important;
+}
+
+/* وسط‌چین کردن تب‌های اصلی (منوی بالای صفحه) */
+.stTabs [data-baseweb="tab-list"] {
+    justify-content: center;
+}
+
+/* وسط‌چین کردن دکمه‌ها */
+div[data-testid="stButton"] {
+    display: flex;
+    justify-content: center;
+}
+
+/* وسط‌چین کردن کادرهای نمایش نتیجه (Metric) */
+[data-testid="stMetric"] {
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+}
+[data-testid="stMetricValue"], [data-testid="stMetricLabel"] {
+    text-align: center !important;
+}
+
+/* استایل‌دهی به ورودی‌ها برای قرینگی بهتر */
+.stNumberInput input, .stTextInput input, .stTextArea textarea {
+    text-align: center !important;
+}
+</style>
+""", unsafe_allow_html=True)
+# =========================================================================
+
 st.title("🚇 سیستم هوشمند بهره‌برداری شبکه مترو")
 st.markdown("---")
 
@@ -42,6 +84,7 @@ with tab_lp:
         cost_peak = st.number_input("هزینه انرژی ساعت اوج", value=150.0, step=10.0)
         cost_offpeak = st.number_input("هزینه انرژی ساعت غیر اوج", value=100.0, step=10.0)
 
+    st.markdown("<br>", unsafe_allow_html=True)
     if st.button("🚀 اجرای بهینه‌سازی LP", type="primary"):
         solver = MetroLPSolver(capacity=train_capacity)
         solver.build_model(demand_peak, demand_offpeak, cost_peak, cost_offpeak, min_f, max_f)
@@ -71,6 +114,7 @@ with tab_ga:
         max_pm = st.slider("ظرفیت روزانه تعمیرگاه", min_value=1, max_value=20, value=8)
         generations = st.number_input("تعداد نسل‌ها (Generations)", value=100, step=10)
 
+    st.markdown("<br>", unsafe_allow_html=True)
     if st.button("🧬 اجرای الگوریتم ژنتیک"):
         with st.spinner("در حال تکامل کروموزوم‌ها..."):
             ga = MaintenanceGA(num_trains=num_trains, days=days, max_pm_per_day=max_pm, generations=generations)
@@ -110,6 +154,7 @@ with tab_ai:
     user_q = st.text_area("سوال خود را از دستیار هوشمند بپرسید:", 
                           value="بر اساس نتایج به دست آمده از ارزش سایه‌ای برنامه‌ریزی خطی و نمودار توزیع الگوریتم ژنتیک، چه پیشنهادات مدیریتی برای کاهش هزینه‌ها در ماه آینده دارید؟")
     
+    st.markdown("<br>", unsafe_allow_html=True)
     if st.button("💡 تحلیل هوشمند"):
         if not api_key:
             st.error("لطفا کلید API را وارد کنید.")
