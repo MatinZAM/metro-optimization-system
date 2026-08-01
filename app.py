@@ -139,8 +139,13 @@ with tab_ai:
     st.header("دستیار هوشمند مدیریتی (Google Gemini)")
     st.markdown("با انتخاب مدل هوش مصنوعی می‌توانید تحلیل‌های تخصصی از نتایج استخراج کنید.")
     
-    # استفاده از کلید ثابت (Hardcoded API Key)
-    API_KEY = "AQ.Ab8RN6JHgVKvlwGWtS6juIVB55rf-xKrh7_sv40Nw7IEbyc1tw"
+    # --- تغییر مهم: خواندن کلید به صورت امن از Secrets ---
+    try:
+        API_KEY = st.secrets["GEMINI_API_KEY"]
+    except KeyError:
+        st.error("⚠️ کلید API یافت نشد! لطفاً آن را در تنظیمات Secrets استریم‌لیت قرار دهید.")
+        st.stop() # متوقف کردن ادامه اجرای این تب تا زمانی که کلید تنظیم شود
+    # --------------------------------------------------------
     
     model_choice = st.selectbox(
         "انتخاب مدل هوش مصنوعی:",
@@ -160,7 +165,7 @@ with tab_ai:
     
     st.markdown("<br>", unsafe_allow_html=True)
     if st.button("💡 تحلیل هوشمند"):
-        # بررسی اینکه آیا ماژول‌های قبلی اجرا شده‌اند یا خیر (بدون نیاز به بررسی پر بودن کلید)
+        # بررسی اینکه آیا ماژول‌های قبلی اجرا شده‌اند یا خیر
         if not st.session_state.lp_res or not st.session_state.ga_res:
             st.warning("ابتدا ماژول‌های LP و GA را اجرا کنید تا نتایج برای تحلیل آماده باشند.")
         else:
