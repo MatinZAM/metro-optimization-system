@@ -140,7 +140,7 @@ with tab_ai:
     st.markdown("با انتخاب مدل هوش مصنوعی می‌توانید تحلیل‌های تخصصی از نتایج استخراج کنید.")
     
     # استفاده از کلید ثابت (Hardcoded API Key)
-    API_KEY = "AQ.Ab8RN6KE439yr2s5oH59ccpYnEBwDy5eoNxYrlskXWblAAF4Bg"
+    API_KEY = "AQ.Ab8RN6JHgVKvlwGWtS6juIVB55rf-xKrh7_sv40Nw7IEbyc1tw"
     
     model_choice = st.selectbox(
         "انتخاب مدل هوش مصنوعی:",
