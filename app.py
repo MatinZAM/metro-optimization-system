@@ -143,14 +143,6 @@ with tab_ai:
     
     api_key = st.text_input("Infron API Key", type="password")
     
-    # Add Network config for Proxy/VPN routing
-    st.markdown("---")
-    st.markdown("**تنظیمات شبکه (رفع ارور 403):**")
-    st.info("از آنجایی که پایتون از فیلترشکن سیستم عبور نمی‌کند، در صورت استفاده از V2ray یا Clash، پورت آن‌ها را در اینجا تأیید کنید تا پایتون به آن‌ها متصل شود.")
-    use_proxy = st.checkbox("استفاده از پروکسی محلی (تونل کردن پایتون)", value=True)
-    proxy_url = st.text_input("آدرس پروکسی (V2rayN=10808, Clash=7890)", value="http://127.0.0.1:10808", disabled=not use_proxy)
-    st.markdown("---")
-    
     user_q = st.text_area("سوال خود را از دستیار هوشمند بپرسید:", 
                           value="بر اساس نتایج به دست آمده از ارزش سایه‌ای برنامه‌ریزی خطی و نمودار توزیع الگوریتم ژنتیک، چه پیشنهادات مدیریتی برای کاهش هزینه‌ها در ماه آینده دارید؟")
     
@@ -162,14 +154,6 @@ with tab_ai:
             st.warning("ابتدا ماژول‌های LP و GA را اجرا کنید تا نتایج برای تحلیل آماده باشند.")
         else:
             with st.spinner("هوش مصنوعی در حال تحلیل سیستم..."):
-                import os
-                if use_proxy and proxy_url:
-                    os.environ["HTTP_PROXY"] = proxy_url
-                    os.environ["HTTPS_PROXY"] = proxy_url
-                else:
-                    os.environ.pop("HTTP_PROXY", None)
-                    os.environ.pop("HTTPS_PROXY", None)
-                    
                 chatbot = MetroChatbot(api_key=api_key)
                 answer = chatbot.generate_insights(st.session_state.lp_res, st.session_state.ga_res, user_q)
                 st.write(answer)
