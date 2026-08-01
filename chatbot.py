@@ -1,8 +1,9 @@
 """
 Smart Analytical Chatbot Module.
-Integrates with Infron API (OpenAI-Compatible) to explain OR results.
+Integrates with Google Gemini API to explain OR results.
 """
-from openai import OpenAI
+from google import genai
+from google.genai import types
 from typing import Dict, Any
 
 class MetroChatbot:
@@ -11,23 +12,16 @@ class MetroChatbot:
     """
     def __init__(self, api_key: str):
         """
-        Initializes the Infron (OpenAI-compatible) AI client.
+        Initializes the official Google GenAI client.
         
         Args:
-            api_key (str): API Key from Infron.
+            api_key (str): API Key from Google AI Studio.
         """
-        self.client = OpenAI(
-            api_key=api_key,
-            # هدایت درخواست‌ها به سرور Infron به جای سرورهای اصلی OpenAI
-            base_url="https://llm.onerouter.pro/v1"
-        )
-        
-        # استفاده از مدل Qwen بر اساس درخواست شما
-        self.model_name = 'qwen/qwen3.8-max-preview:free'
+        self.client = genai.Client(api_key=api_key)
 
-    def generate_insights(self, lp_results: Dict[str, Any], ga_results: Dict[str, Any], user_query: str) -> str:
+    def generate_insights(self, lp_results: Dict[str, Any], ga_results: Dict[str, Any], user_query: str, model_name: str) -> str:
         """
-        Generates managerial insights based on LP and GA outputs.
+        Generates managerial insights based on LP and GA outputs using Gemini.
         """
         system_prompt = f"""
         You are a Senior Operations Research Analyst and AI Expert managing a Metro Network.
@@ -46,13 +40,13 @@ class MetroChatbot:
         """
         
         try:
-            response = self.client.chat.completions.create(
-                model=self.model_name,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_query}
-                ]
+            response = self.client.models.generate_content(
+                model=model_name,
+                contents=user_query,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                )
             )
-            return response.choices[0].message.content
+            return response.text
         except Exception as e:
-            return f"خطا در ارتباط با Infron API: {str(e)}"
+            return f"خطا در ارتباط با سرورهای گوگل: {str(e)}"

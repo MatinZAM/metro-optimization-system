@@ -125,35 +125,46 @@ with tab_ga:
             else:
                 st.warning("ظرفیت تعمیرگاه پاسخگو نیست. برخی روزها از حد مجاز عبور کردند.")
                 
-            # Plot Daily Distribution
             dist_data = st.session_state.ga_res["daily_distribution"]
             df_dist = pd.DataFrame(list(dist_data.items()), columns=['روز', 'تعداد قطار'])
             fig_bar = px.bar(df_dist, x='روز', y='تعداد قطار', title='توزیع روزانه قطارها در تعمیرگاه', color='تعداد قطار')
             st.plotly_chart(fig_bar, width="stretch")
             
-            # Plot Fitness History
             df_fit = pd.DataFrame({"نسل": range(generations), "برازش (Fitness)": st.session_state.ga_res["fitness_history"]})
             fig_line = px.line(df_fit, x='نسل', y='برازش (Fitness)', title='روند همگرایی الگوریتم ژنتیک')
             st.plotly_chart(fig_line, width="stretch")
 
 # ================= TAB 3: AI Chatbot =================
 with tab_ai:
-    st.header("دستیار هوشمند مدیریتی (Infron API)")
-    st.markdown("با وارد کردن کلید API سایت Infron می‌توانید تحلیل‌های تخصصی از نتایج استخراج کنید.")
+    st.header("دستیار هوشمند مدیریتی (Google Gemini)")
+    st.markdown("با انتخاب مدل هوش مصنوعی می‌توانید تحلیل‌های تخصصی از نتایج استخراج کنید.")
     
-    api_key = st.text_input("Infron API Key", type="password")
+    # استفاده از کلید ثابت (Hardcoded API Key)
+    API_KEY = "AQ.Ab8RN6IjT9kPNc-mIy_DAGBEl4dY7AemA4lULgi4MfeQsAVT8Q"
+    
+    model_choice = st.selectbox(
+        "انتخاب مدل هوش مصنوعی:",
+        options=["Gemini Flash 3.6", "Gemini Flash 3.5"],
+        index=0
+    )
+    
+    # تخصیص نام فنی مدل‌ها بر اساس انتخاب کاربر
+    model_mapping = {
+        "Gemini Flash 3.6": "gemini-3.6-flash",
+        "Gemini Flash 3.5": "gemini-3.5-flash"
+    }
+    selected_model = model_mapping[model_choice]
     
     user_q = st.text_area("سوال خود را از دستیار هوشمند بپرسید:", 
                           value="بر اساس نتایج به دست آمده از ارزش سایه‌ای برنامه‌ریزی خطی و نمودار توزیع الگوریتم ژنتیک، چه پیشنهادات مدیریتی برای کاهش هزینه‌ها در ماه آینده دارید؟")
     
     st.markdown("<br>", unsafe_allow_html=True)
     if st.button("💡 تحلیل هوشمند"):
-        if not api_key:
-            st.error("لطفا کلید API را وارد کنید.")
-        elif not st.session_state.lp_res or not st.session_state.ga_res:
+        # بررسی اینکه آیا ماژول‌های قبلی اجرا شده‌اند یا خیر (بدون نیاز به بررسی پر بودن کلید)
+        if not st.session_state.lp_res or not st.session_state.ga_res:
             st.warning("ابتدا ماژول‌های LP و GA را اجرا کنید تا نتایج برای تحلیل آماده باشند.")
         else:
-            with st.spinner("هوش مصنوعی در حال تحلیل سیستم..."):
-                chatbot = MetroChatbot(api_key=api_key)
-                answer = chatbot.generate_insights(st.session_state.lp_res, st.session_state.ga_res, user_q)
+            with st.spinner(f"هوش مصنوعی ({model_choice}) در حال تحلیل سیستم..."):
+                chatbot = MetroChatbot(api_key=API_KEY)
+                answer = chatbot.generate_insights(st.session_state.lp_res, st.session_state.ga_res, user_q, selected_model)
                 st.write(answer)
